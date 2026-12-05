@@ -70,7 +70,16 @@ def 분석하고_출력하기(남김, 설정):
         print("[%s]" % 제목)
         for 분류 in sorted(결과, key=lambda k: -결과[k]):
             print("  %-12s %10s %s" % (분류, format(결과[분류], ","), 표시단위))
-
+    print()
+    print("[분류별 지출 비율]")
+    총지출 = sum(합계.values())
+    if 총지출 > 0:
+        for 분류 in sorted(합계, key=lambda k: -합계[k]):
+            비율 = 합계[분류] / 총지출 * 100
+            print("  %-12s %.1f%%" % (분류, 비율))
+    else:
+        print("계산할 지출이 없습니다")
+        
     print()
     if 남김:
         전체합 = sum(값 for 날짜, 분류, 값 in 남김)
