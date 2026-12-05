@@ -1,3 +1,4 @@
+import sys
 # -*- coding: utf-8 -*-
 """기록 CSV 를 읽어 분류별로 묶어 보는 프로그램.
 
@@ -79,7 +80,7 @@ def 분석하고_출력하기(남김, 설정):
             print("  %-12s %.1f%%" % (분류, 비율))
     else:
         print("계산할 지출이 없습니다")
-        
+
     print()
     if 남김:
         전체합 = sum(값 for 날짜, 분류, 값 in 남김)
@@ -89,7 +90,7 @@ def 분석하고_출력하기(남김, 설정):
 
 
 def main():
-    설정 = config.설정()
+    설정 = config.설정(sys.argv[1] if len(sys.argv) > 1 else None)
     print("=== %s 분석 ===" % 설정["이름"])
 
     행들 = 읽기(설정["파일"])

@@ -44,6 +44,8 @@ DOMAINS = {
 }
 
 
-def 설정():
-    """위에서 고른 도메인의 설정을 돌려줍니다."""
-    return DOMAINS[사용할_도메인]
+def 설정(도메인=None):
+    """선택한 도메인의 설정을 돌려줍니다."""
+    if 도메인 is None:
+        도메인 = 사용할_도메인
+    return DOMAINS[도메인]
