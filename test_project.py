@@ -39,3 +39,49 @@ def test_천단위_쉼표를_처리한다():
 def test_없는_파일은_오류가_발생한다(tmp_path):
     with pytest.raises(FileNotFoundError):
         읽기(tmp_path / "없는파일.csv")
+
+
+def test_검색_기능(monkeypatch, tmp_path, capsys):
+    import main
+    import sys
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["main.py", "가계부", "식비"])
+    monkeypatch.setattr(main, "읽기", lambda 경로: [
+        {"날짜": "2026-03-01", "항목": "식비", "금액": "15000"},
+        {"날짜": "2026-03-02", "항목": "교통", "금액": "5000"},
+    ])
+
+    main.main()
+    출력 = capsys.readouterr().out
+
+    assert "검색 결과: 1건" in 출력
+    assert "15,000" in 출력
+    assert "교통" not in 출력
+
+
+def test_CSV_저장_기능(monkeypatch, tmp_path):
+    import csv
+    from main import 분석하고_출력하기
+
+    monkeypatch.chdir(tmp_path)
+
+    남김 = [
+        ("2026-03-01", "식비", 15000),
+        ("2026-03-02", "식비", 5000),
+        ("2026-03-03", "교통", 3000),
+    ]
+
+    분석하고_출력하기(남김, 설정)
+
+    경로 = tmp_path / "결과.csv"
+    assert 경로.exists()
+
+    with open(경로, encoding="utf-8-sig") as f:
+        결과 = list(csv.reader(f))
+
+    assert 결과 == [
+        ["분류", "합계", "건수", "최댓값"],
+        ["식비", "20000", "2", "15000"],
+        ["교통", "3000", "1", "3000"],
+    ]
