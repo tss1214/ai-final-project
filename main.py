@@ -72,6 +72,14 @@ def 분석하고_출력하기(남김, 설정):
         for 분류 in sorted(결과, key=lambda k: -결과[k]):
             print("  %-12s %10s %s" % (분류, format(결과[분류], ","), 표시단위))
     print()
+    with open("결과.csv", "w", encoding="utf-8-sig", newline="") as f:
+        쓰기 = csv.writer(f)
+        쓰기.writerow(["분류", "합계", "건수", "최댓값"])
+        for 분류 in sorted(합계, key=lambda k: -합계[k]):
+            쓰기.writerow([분류, 합계[분류], 건수[분류], 최대[분류]])
+
+    print("결과.csv 파일 저장 완료")
+
     print("[분류별 지출 비율]")
     총지출 = sum(합계.values())
     if 총지출 > 0:
@@ -102,9 +110,18 @@ def main():
         sum(버림.values()),
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
+    if len(sys.argv) > 2:
+        검색어 = sys.argv[2]
+        남김 = [
+            (날짜, 분류, 값)
+            for 날짜, 분류, 값 in 남김
+            if 검색어 in 분류
+        ]
+        print("검색 항목:", 검색어)
+        print("검색 결과: %d건" % len(남김))
+
     분석하고_출력하기(남김, 설정)
 
 
 if __name__ == "__main__":
     main()
-
